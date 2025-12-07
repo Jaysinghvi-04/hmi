@@ -1,0 +1,24 @@
+{
+  "name": "ot-lab-hmi-backend",
+  "version": "1.0.0",
+  "description": "Backend for OT Lab HMI Project with 6-Tank Simulation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "stop-server": "sh ./stop-server.sh",
+    "simulate": "node simulator.js",
+    "attack": "node attacker.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "http-server": "^14.1.1",
+    "lucide-react": "^0.555.0",
+    "mqtt": "^5.14.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.7.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}

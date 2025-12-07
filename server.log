@@ -1,0 +1,5 @@
+--- HMI Backend running on http://localhost:3001 ---
+[MQTT] Connected to broker: mqtt://test.mosquitto.org
+[MQTT] Subscribed to topic: plc01/telemetry
+[SOCKET] Client connected: 62vsF1VbO0l8K6neAAAB (address=127.0.0.1)
+[SOCKET] Client disconnected: 62vsF1VbO0l8K6neAAAB (reason=client namespace disconnect)

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HMI 3D Visualization</title>
+  <style>
+    body { margin: 0; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // --- Scene Setup ---
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // --- Lighting ---
+    const ambientLight = new THREE.AmbientLight(0x404040);
+    scene.add(ambientLight);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    directionalLight.position.set(5, 5, 5);
+    scene.add(directionalLight);
+
+    // --- Tank Geometry (shared) ---
+    const tankRadius = 1;
+    const tankHeight = 4;
+    const tankGeometry = new THREE.CylinderGeometry(tankRadius, tankRadius, tankHeight, 32);
+
+    // --- Tank Materials ---
+    const tankMaterial = new THREE.MeshPhongMaterial({ color: 0x808080, transparent: true, opacity: 0.3 });
+    const waterMaterial = new THREE.MeshPhongMaterial({ color: 0x00BFFF });
+
+    // --- Create 6 Tanks ---
+    const tanks = [];
+    for (let i = 0; i < 6; i++) {
+      const tankGroup = new THREE.Group();
+      
+      // Tank Cylinder
+      const tankCylinder = new THREE.Mesh(tankGeometry, tankMaterial);
+      tankGroup.add(tankCylinder);
+
+      // Water Cylinder
+      const waterGeometry = new THREE.CylinderGeometry(tankRadius * 0.95, tankRadius * 0.95, 0.01, 32);
+      const waterCylinder = new THREE.Mesh(waterGeometry, waterMaterial);
+      waterCylinder.position.y = -tankHeight / 2; // Start at the bottom
+      tankGroup.add(waterCylinder);
+
+      // Position tanks in a row
+      tankGroup.position.x = (i - 2.5) * (tankRadius * 2.5);
+      
+      scene.add(tankGroup);
+      tanks.push({ group: tankGroup, water: waterCylinder });
+    }
+
+    camera.position.z = 15;
+    camera.position.y = 2;
+
+    // --- Socket.IO Connection ---
+    // When the client is served from the same server, use the default `io()` so the
+    // browser connects to the same origin (works whether you browse to file:// or
+    // http://localhost:3001/index.html). This avoids hard-coding the host/port.
+    const socket = io();
+
+    socket.on("telemetry", (data) => {
+      updateTanks(data);
+    });
+
+    function updateTanks(tanksData) {
+      tanksData.forEach(tankData => {
+        const tank = tanks[tankData.id - 1];
+        if (tank) {
+          const waterLevel = (tankData.level / 100) * tankHeight;
+          tank.water.scale.y = waterLevel > 0 ? waterLevel : 0.001; // Avoid zero height
+          tank.water.position.y = -tankHeight / 2 + waterLevel / 2;
+        }
+      });
+    }
+
+    // --- Animation Loop ---
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // --- Window Resize ---
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
